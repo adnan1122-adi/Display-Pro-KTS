@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "Screen": {
+      "title": "Screen",
+      "description": "A kiosk display screen",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "group": { "type": "string" },
+        "lastSync": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["online", "offline", "stopped", "archived"] },
+        "battery": { "type": "number" },
+        "theme": { "type": "string" },
+        "currentContent": { "type": "string" }
+      },
+      "required": ["id", "name", "status", "theme"]
+    },
+    "GlobalConfig": {
+      "title": "Global Configuration",
+      "description": "Global school settings and emergency status",
+      "type": "object",
+      "properties": {
+        "emergency": { "type": "string" },
+        "assemblyMode": { "type": "boolean" },
+        "bellSchedule": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "time": { "type": "string" },
+              "label": { "type": "string" },
+              "active": { "type": "boolean" }
+            }
+          }
+        },
+        "prayerTimes": { "type": "object" },
+        "examCountdown": { "type": "object" }
+      }
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "School-wide announcement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "type": { "type": "string", "enum": ["general", "substitution", "achievement"] }
+      }
+    },
+    "ScheduleItem": {
+      "title": "Schedule Item",
+      "description": "A single item in a screen's schedule",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "time": { "type": "string" },
+        "activity": { "type": "string" },
+        "duration": { "type": "string" },
+        "type": { "type": "string", "enum": ["class", "break", "event"] },
+        "day": { "type": "string" },
+        "teacher": { "type": "string" },
+        "period": { "type": "string" }
+      }
+    },
+    "SchoolEvent": {
+      "title": "School Event",
+      "description": "A campus event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "location": { "type": "string" },
+        "type": { "type": "string", "enum": ["academic", "sports", "cultural", "other"] }
+      }
+    },
+    "AttendanceStats": {
+      "title": "Attendance Stats",
+      "description": "Daily attendance statistics",
+      "type": "object",
+      "properties": {
+        "present": { "type": "number" },
+        "absent": { "type": "number" },
+        "late": { "type": "number" },
+        "total": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "/screens/{screenId}": {
+      "schema": "Screen",
+      "description": "Individual screen data"
+    },
+    "/config/global": {
+      "schema": "GlobalConfig",
+      "description": "Global settings"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "School announcements"
+    },
+    "/screens/{screenId}/schedule/{itemId}": {
+      "schema": "ScheduleItem",
+      "description": "Schedule for a specific screen"
+    },
+    "/events/{eventId}": {
+      "schema": "SchoolEvent",
+      "description": "Campus events"
+    },
+    "/stats/attendance": {
+      "schema": "AttendanceStats",
+      "description": "Attendance statistics"
+    },
+    "/masterSchedules/{groupId}": {
+      "schema": "MasterSchedule",
+      "description": "Master schedules for groups"
+    },
+    "/groups/{groupId}": {
+      "schema": "MasterSchedule",
+      "description": "Group metadata"
+    }
+  },
+  "entities": {
+    "MasterSchedule": {
+      "title": "Master Schedule",
+      "description": "Metadata for a group's master schedule",
+      "type": "object",
+      "properties": {
+        "group": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "itemCount": { "type": "number" }
+      }
+    }
+  }
+}

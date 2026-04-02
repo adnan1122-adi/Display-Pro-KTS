@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || 
+         request.auth.token.email == "adnanakhtar798@gmail.com");
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Screens: Publicly readable, but only admins can write
+    match /screens/{screenId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      
+      match /schedule/{itemId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+    }
+
+    // Config: Publicly readable, but only admins can write
+    match /config/global {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Announcements: Publicly readable, but only admins can write
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Events: Publicly readable, but only admins can write
+    match /events/{eventId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Stats: Publicly readable, but only admins can write
+    match /stats/{statId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Master Schedules and Groups: Publicly readable, but only admins can write
+    match /groups/{groupId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      
+      match /schedule/{itemId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+
+      // Add rule for the schedule subcollection itself if needed for setDoc/updateDoc
+      match /schedule {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    match /masterSchedules/{groupId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      
+      match /items/{itemId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+    }
+
+    // Users: Only admins can read/write all, users can read their own
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

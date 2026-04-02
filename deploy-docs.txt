@@ -1,0 +1,49 @@
+
+EDU DISPLAY PRO - DEPLOYMENT GUIDE
+=================================
+
+1. GOOGLE API SETUP
+-------------------
+A. Create a Google Cloud Project (https://console.cloud.google.com)
+B. Enable: Google Sheets API, Google Drive API, Google Calendar API.
+C. Create a "Service Account" and download the JSON key file.
+D. Share your "Backend Spreadsheet" and "Media Drive Folder" with the service account email.
+
+2. GOOGLE SHEETS STRUCTURE
+-------------------------
+A. Create a Sheet named "Screens" with columns: ID, Name, Group, Theme, Content
+B. Create a Sheet named "GlobalConfig" with columns: Key, Value (Emergency, AssemblyMode)
+C. Create a Sheet named "Announcements" with columns: ID, Title, Content, Priority, Type, Date
+D. Create a Sheet named "Attendance" with columns: Class, Present, Absent, Total
+
+3. GOOGLE DRIVE STRUCTURE
+------------------------
+A. Create a folder "/ScreenMedia"
+B. Create subfolders: "/Announcements", "/Emergency", "/Events", "/Logos"
+
+4. VERCEL DEPLOYMENT
+--------------------
+A. Import the repository to Vercel.
+B. Add Environment Variables:
+   - API_KEY: Your Gemini API Key
+   - GOOGLE_CLIENT_EMAIL: From your service account JSON
+   - GOOGLE_PRIVATE_KEY: From your service account JSON
+   - MAIN_SHEET_ID: The ID of your Google Sheet
+   - MEDIA_FOLDER_ID: The ID of your Drive folder
+
+5. ANDROID KIOSK SETUP (FULLY KIOSK BROWSER)
+--------------------------------------------
+A. Install Fully Kiosk Browser on Android device.
+B. Set "Start URL" to: https://your-app.vercel.app/#/screen/grade-1
+C. Enable "Kiosk Mode".
+D. Enable "Keep Screen On".
+E. Configure "Auto Reload" every 3600s (to clear cache if needed, though app handles 20s sync).
+F. Remote Admin: Use the "Remote Admin" feature in Fully to send screenshots to EduDisplay API.
+
+6. API ENDPOINTS (Logic handled in dataService.ts)
+-------------------------------------------------
+- /api/screens (GET/POST)
+- /api/emergency (POST) - Update GlobalConfig sheet
+- /api/announcements (GET)
+- /api/attendance (GET)
+- /api/sync (POST) - For offline mode health heartbeat

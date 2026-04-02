@@ -1,0 +1,8 @@
+{
+  "name": "Display Pro",
+  "description": "A comprehensive school display management system for 100+ kiosk screens, featuring emergency alerts, attendance tracking, prayer times, and AI-driven layout generation.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}
